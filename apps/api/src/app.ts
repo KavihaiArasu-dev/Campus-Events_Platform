@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { isDatabaseReady } from './database/connection.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
+import { requestLogger } from './middleware/requestLogger.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { eventRouter } from './modules/events/event.routes.js';
@@ -31,6 +32,7 @@ export function createApp() {
     })
   );
   app.use(requestIdMiddleware);
+  app.use(requestLogger);
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
