@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -13,11 +13,11 @@ COPY apps/api ./apps/api
 
 RUN npm run build --workspace=packages/shared && npm run build --workspace=apps/api
 
-FROM node:20-alpine AS runtime
+FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
 
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
