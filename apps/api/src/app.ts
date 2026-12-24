@@ -8,6 +8,9 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { eventRouter } from './modules/events/event.routes.js';
 import { bookingRouter } from './modules/bookings/booking.routes.js';
+import { eventReviewRouter, reviewRouter } from './modules/reviews/review.routes.js';
+import { adminUserRouter } from './modules/users/user.routes.js';
+import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 
 function getAllowedOrigins(): string[] {
   const raw = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
@@ -44,8 +47,12 @@ export function createApp() {
   });
 
   app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/events/:id/reviews', eventReviewRouter);
   app.use('/api/v1/events', eventRouter);
   app.use('/api/v1/bookings', bookingRouter);
+  app.use('/api/v1/reviews', reviewRouter);
+  app.use('/api/v1/admin/users', adminUserRouter);
+  app.use('/api/v1/analytics', analyticsRouter);
 
   app.use(errorHandler);
 
