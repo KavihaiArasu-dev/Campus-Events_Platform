@@ -2,10 +2,16 @@
   "name": "shared",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "devDependencies": {},
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "devDependencies": {
+    "typescript": "~7.1.2"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"No lint configured for shared yet\"",
+    "test": "echo \"No tests configured for shared yet\""
   },
   "keywords": [],
   "author": "",
