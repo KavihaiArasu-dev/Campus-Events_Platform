@@ -2,6 +2,8 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
+import { openApiSpec } from './docs/openapi.js';
 import { isDatabaseReady } from './database/connection.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { requestLogger } from './middleware/requestLogger.js';
@@ -47,6 +49,8 @@ export function createApp() {
     }
     res.status(503).json({ status: 'not_ready', database: 'disconnected' });
   });
+
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/events/:id/reviews', eventReviewRouter);

@@ -7,7 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo \"No lint configured for api yet\"",
+    "lint": "oxlint src tests",
     "test": "vitest run"
   },
   "keywords": [],

@@ -9,7 +9,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: ['src/**/*.ts'],
-      exclude: ['src/server.ts', 'src/**/*.types.ts'],
+      exclude: ['src/server.ts', 'src/database/seed.ts', 'src/**/*.types.ts', 'src/docs/**'],
+      thresholds: {
+        lines: 70,
+      },
     },
   },
 });

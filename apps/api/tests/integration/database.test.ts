@@ -131,7 +131,7 @@ describe('Database models & replica-set invariants', () => {
         const updated = await EventModel.findOneAndUpdate(
           { _id: event._id, $expr: { $lt: ['$confirmedCount', '$capacity'] } },
           { $inc: { confirmedCount: 1 } },
-          { new: true, session }
+          { returnDocument: 'after', session }
         );
         expect(updated).not.toBeNull();
         expect(updated!.confirmedCount).toBe(1);
@@ -148,7 +148,7 @@ describe('Database models & replica-set invariants', () => {
     const denied = await EventModel.findOneAndUpdate(
       { _id: event._id, $expr: { $lt: ['$confirmedCount', '$capacity'] } },
       { $inc: { confirmedCount: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     expect(denied).toBeNull();
   });

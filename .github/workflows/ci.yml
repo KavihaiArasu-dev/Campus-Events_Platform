@@ -29,5 +29,5 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Test
-        run: npm test
+      - name: Test with coverage gate (70% lines)
+        run: npm --workspace=apps/api exec vitest run --coverage
