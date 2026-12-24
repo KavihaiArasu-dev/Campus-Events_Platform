@@ -1,0 +1,25 @@
+import { Router } from 'express';
+import {
+  cancelEventController,
+  createEventController,
+  deleteEventController,
+  getEventAttendeesController,
+  getEventController,
+  listEventsController,
+  publishEventController,
+  updateEventController,
+} from './event.controller.js';
+import { createEventSchema, updateEventSchema } from './event.validation.js';
+import { validateBody } from '../../middleware/validate.js';
+import { authenticate, requireRole } from '../../middleware/auth.js';
+
+export const eventRouter = Router();
+
+eventRouter.get('/', listEventsController);
+eventRouter.get('/:id', getEventController);
+eventRouter.post('/', authenticate, requireRole('organizer', 'admin'), validateBody(createEventSchema), createEventController);
+eventRouter.patch('/:id', authenticate, requireRole('organizer', 'admin'), validateBody(updateEventSchema), updateEventController);
+eventRouter.post('/:id/publish', authenticate, requireRole('organizer', 'admin'), publishEventController);
+eventRouter.post('/:id/cancel', authenticate, requireRole('organizer', 'admin'), cancelEventController);
+eventRouter.delete('/:id', authenticate, requireRole('organizer', 'admin'), deleteEventController);
+eventRouter.get('/:id/attendees', authenticate, requireRole('organizer', 'admin'), getEventAttendeesController);
