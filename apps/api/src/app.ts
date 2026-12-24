@@ -1,10 +1,33 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import helmet from 'helmet';
 import { isDatabaseReady } from './database/connection.js';
+import { requestIdMiddleware } from './middleware/requestId.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+
+function getAllowedOrigins(): string[] {
+  const raw = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 export function createApp() {
   const app = express();
 
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: getAllowedOrigins(),
+      credentials: true,
+    })
+  );
+  app.use(requestIdMiddleware);
   app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
 
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ status: 'ok' });
@@ -17,6 +40,10 @@ export function createApp() {
     }
     res.status(503).json({ status: 'not_ready', database: 'disconnected' });
   });
+
+  app.use('/api/v1/auth', authRouter);
+
+  app.use(errorHandler);
 
   return app;
 }
