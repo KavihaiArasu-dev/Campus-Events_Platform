@@ -21,7 +21,7 @@ export async function runSeed(): Promise<void> {
   const admin = await UserModel.findOneAndUpdate(
     { email: 'admin@campus.edu' },
     { name: 'Campus Admin', email: 'admin@campus.edu', passwordHash, role: 'admin' },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   const organizers = await Promise.all(
@@ -32,7 +32,7 @@ export async function runSeed(): Promise<void> {
       UserModel.findOneAndUpdate(
         { email: o.email },
         { ...o, passwordHash, role: 'organizer' },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       )
     )
   );
@@ -45,7 +45,7 @@ export async function runSeed(): Promise<void> {
       UserModel.findOneAndUpdate(
         { email: a.email },
         { ...a, passwordHash, role: 'attendee' },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       )
     )
   );
