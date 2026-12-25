@@ -45,6 +45,13 @@ async function recomputeEventRating(eventId: mongoose.Types.ObjectId, session: C
   );
 }
 
+export async function listMyReviews(user: AuthenticatedUser) {
+  return ReviewModel.find({ author: user.id })
+    .populate('event', 'title category venue startsAt status')
+    .sort({ createdAt: -1 })
+    .lean();
+}
+
 export async function listReviews(eventId: string, query: ListReviewsQuery) {
   if (!mongoose.Types.ObjectId.isValid(eventId)) {
     throw new AppError(400, 'INVALID_ID', 'Invalid event id.');

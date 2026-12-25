@@ -1,11 +1,21 @@
 import type { NextFunction, Request, Response } from 'express';
-import { createReview, deleteReview, listReviews, updateReview } from './review.service.js';
+import { createReview, deleteReview, listMyReviews, listReviews, updateReview } from './review.service.js';
 import {
   listReviewsQuerySchema,
   type CreateReviewInput,
   type UpdateReviewInput,
 } from './review.validation.js';
 import { AppError } from '../../utils/errors.js';
+
+export async function listMyReviewsController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');
+    const reviews = await listMyReviews(req.user);
+    res.status(200).json({ reviews });
+  } catch (err) {
+    next(err);
+  }
+}
 
 export async function listReviewsController(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {

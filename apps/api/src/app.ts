@@ -12,7 +12,7 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { eventRouter } from './modules/events/event.routes.js';
 import { bookingRouter } from './modules/bookings/booking.routes.js';
 import { eventReviewRouter, reviewRouter } from './modules/reviews/review.routes.js';
-import { adminUserRouter } from './modules/users/user.routes.js';
+import { adminMetaRouter, adminUserRouter } from './modules/users/user.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 
 function getAllowedOrigins(): string[] {
@@ -58,6 +58,7 @@ export function createApp() {
   app.use('/api/v1/bookings', bookingRouter);
   app.use('/api/v1/reviews', reviewRouter);
   app.use('/api/v1/admin/users', adminUserRouter);
+  app.use('/api/v1/admin', adminMetaRouter);
   app.use('/api/v1/analytics', analyticsRouter);
 
   app.use(errorHandler);

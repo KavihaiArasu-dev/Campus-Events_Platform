@@ -6,6 +6,7 @@ import {
   getEventAttendees,
   getEventById,
   listEvents,
+  listMyEvents,
   publishEvent,
   updateEvent,
 } from './event.service.js';
@@ -17,6 +18,16 @@ function parseIfMatch(header?: string): number | undefined {
   const cleaned = header.replace(/^W\//, '').replace(/"/g, '').trim();
   const num = Number(cleaned);
   return Number.isInteger(num) && num >= 1 ? num : undefined;
+}
+
+export async function listMyEventsController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required.');
+    const items = await listMyEvents(req.user);
+    res.status(200).json({ items });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function listEventsController(req: Request, res: Response, next: NextFunction): Promise<void> {

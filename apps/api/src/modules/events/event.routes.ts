@@ -6,6 +6,7 @@ import {
   getEventAttendeesController,
   getEventController,
   listEventsController,
+  listMyEventsController,
   publishEventController,
   updateEventController,
 } from './event.controller.js';
@@ -16,6 +17,7 @@ import { authenticate, requireRole } from '../../middleware/auth.js';
 export const eventRouter = Router();
 
 eventRouter.get('/', listEventsController);
+eventRouter.get('/mine', authenticate, requireRole('organizer', 'admin'), listMyEventsController);
 eventRouter.get('/:id', getEventController);
 eventRouter.post('/', authenticate, requireRole('organizer', 'admin'), validateBody(createEventSchema), createEventController);
 eventRouter.patch('/:id', authenticate, requireRole('organizer', 'admin'), validateBody(updateEventSchema), updateEventController);

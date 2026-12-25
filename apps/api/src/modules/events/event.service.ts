@@ -19,6 +19,10 @@ function decodeCursor(cursor: string): string | null {
   }
 }
 
+export async function listMyEvents(user: AuthenticatedUser) {
+  return EventModel.find({ organizer: user.id }).sort({ createdAt: -1 }).lean();
+}
+
 export async function listEvents(query: ListEventsQuery, user?: AuthenticatedUser) {
   const filter: Record<string, unknown> = {};
 
