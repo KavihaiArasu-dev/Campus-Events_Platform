@@ -17,6 +17,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminEventsPage } from './pages/admin/AdminEventsPage';
+import { AdminBookingsPage } from './pages/admin/AdminBookingsPage';
+import { AdminSeatsPage } from './pages/admin/AdminSeatsPage';
 import { AdminReviewsPage } from './pages/admin/AdminReviewsPage';
 import { AdminAnalyticsPage } from './pages/admin/AdminAnalyticsPage';
 import { OrganizerDashboardPage } from './pages/organizer/OrganizerDashboardPage';
@@ -84,6 +86,18 @@ export function App() {
               element={<RoleRoute allowedRoles={['admin']}><DashboardLayout><AdminEventsPage /></DashboardLayout></RoleRoute>}
             />
             <Route
+              path="/admin/events/:id"
+              element={<RoleRoute allowedRoles={['admin']}><DashboardLayout><EventDetailPage /></DashboardLayout></RoleRoute>}
+            />
+            <Route
+              path="/admin/bookings"
+              element={<RoleRoute allowedRoles={['admin']}><DashboardLayout><AdminBookingsPage /></DashboardLayout></RoleRoute>}
+            />
+            <Route
+              path="/admin/seats"
+              element={<RoleRoute allowedRoles={['admin']}><DashboardLayout><AdminSeatsPage /></DashboardLayout></RoleRoute>}
+            />
+            <Route
               path="/admin/reviews"
               element={<RoleRoute allowedRoles={['admin']}><DashboardLayout><AdminReviewsPage /></DashboardLayout></RoleRoute>}
             />
@@ -104,6 +118,10 @@ export function App() {
             <Route
               path="/organizer/events"
               element={<RoleRoute allowedRoles={['organizer', 'admin']}><DashboardLayout><OrganizerEventsPage /></DashboardLayout></RoleRoute>}
+            />
+            <Route
+              path="/organizer/events/:id"
+              element={<RoleRoute allowedRoles={['organizer', 'admin']}><DashboardLayout><EventDetailPage /></DashboardLayout></RoleRoute>}
             />
             <Route
               path="/organizer/events/create"

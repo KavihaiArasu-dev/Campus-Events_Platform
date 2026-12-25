@@ -1,10 +1,27 @@
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 import { UserModel } from './user.model.js';
 import { EventModel } from '../events/event.model.js';
 import { BookingModel } from '../bookings/booking.model.js';
 import { ReviewModel } from '../reviews/review.model.js';
-import type { UpdateUserRoleInput } from './user.validation.js';
+import type { AdminCreateUserInput, UpdateUserRoleInput } from './user.validation.js';
 import { AppError } from '../../utils/errors.js';
+
+export async function adminCreateUser(input: AdminCreateUserInput) {
+  const email = input.email.trim().toLowerCase();
+  const existing = await UserModel.findOne({ email }).lean();
+  if (existing) {
+    throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
+  }
+  const passwordHash = await bcrypt.hash(input.password, 10);
+  const user = await UserModel.create({
+    name: input.name.trim(),
+    email,
+    passwordHash,
+    role: input.role,
+  });
+  return user.toJSON();
+}
 
 export async function listUsers(params: { search?: string; role?: string; page?: number; limit?: number }) {
   const filter: Record<string, unknown> = {};
@@ -26,6 +43,37 @@ export async function listUsers(params: { search?: string; role?: string; page?:
   ]);
 
   return { items, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };
+}
+
+export async function listAllBookingsForAdmin(params: { status?: string; search?: string; page?: number; limit?: number }) {
+  const filter: Record<string, unknown> = {};
+  if (params.status && ['confirmed', 'waitlisted', 'cancelled'].includes(params.status)) {
+    filter.status = params.status;
+  }
+
+  const page = Math.max(1, params.page ?? 1);
+  const limit = Math.min(100, Math.max(1, params.limit ?? 50));
+  const skip = (page - 1) * limit;
+
+  const [items, total] = await Promise.all([
+    BookingModel.find(filter)
+      .populate('attendee', 'name email role')
+      .populate('event', 'title category venue startsAt capacity confirmedCount status')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    BookingModel.countDocuments(filter),
+  ]);
+
+  return { items, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };
+}
+
+export async function listAllEventsForAdmin() {
+  return EventModel.find()
+    .populate('organizer', 'name email')
+    .sort({ startsAt: 1 })
+    .lean();
 }
 
 export async function listAllReviewsForAdmin(params: { rating?: number; page?: number; limit?: number }) {

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Search, Shield } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Plus, Search, Shield } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types/api';
@@ -29,6 +29,48 @@ export function AdminUsersPage() {
   const [nextRole, setNextRole] = useState<UserRole>('organizer');
   const [confirming, setConfirming] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newConfirmPassword, setNewConfirmPassword] = useState('');
+  const [newRole, setNewRole] = useState<UserRole>('attendee');
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const createMutation = useMutation({
+    mutationFn: async () =>
+      api.post('/admin/users', {
+        name: newName.trim(),
+        email: newEmail.trim(),
+        password: newPassword,
+        role: newRole,
+      }),
+    onSuccess: () => {
+      setFeedback({ type: 'success', text: `User ${newEmail.trim()} created as ${newRole}.` });
+      setCreateOpen(false);
+      setNewName('');
+      setNewEmail('');
+      setNewPassword('');
+      setNewConfirmPassword('');
+      setNewRole('attendee');
+      setCreateError(null);
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
+    },
+    onError: (err) => {
+      setCreateError(getApiErrorMessage(err, 'Failed to create user.'));
+    },
+  });
+
+  function handleCreateSubmit(e: FormEvent) {
+    e.preventDefault();
+    setCreateError(null);
+    if (newPassword !== newConfirmPassword) {
+      setCreateError('Passwords do not match.');
+      return;
+    }
+    createMutation.mutate();
+  }
 
   const query = useQuery({
     queryKey: ['admin', 'users', { search, roleFilter }],
@@ -69,6 +111,9 @@ export function AdminUsersPage() {
           <h1 className="page-title">User Management</h1>
           <p className="page-subtitle">Manage registered users and assign Organizer or Admin roles.</p>
         </div>
+        <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+          <Plus size={15} /> Create User
+        </button>
       </header>
 
       {feedback && (
@@ -142,6 +187,61 @@ export function AdminUsersPage() {
           <p className="muted" style={{ padding: '1rem' }}>No users found.</p>
         )}
       </div>
+
+      {createOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(20, 23, 43, 0.45)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: '1rem',
+            zIndex: 50,
+          }}
+        >
+          <div className="auth-card">
+            <h2 style={{ marginTop: 0 }}>Create User</h2>
+            <form onSubmit={handleCreateSubmit} className="stack">
+              <label>
+                Full Name
+                <input type="text" required minLength={2} value={newName} onChange={(e) => setNewName(e.target.value)} />
+              </label>
+              <label>
+                Email Address
+                <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+              </label>
+              <label>
+                Password (min 8 chars)
+                <input type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              </label>
+              <label>
+                Confirm Password
+                <input type="password" required minLength={8} value={newConfirmPassword} onChange={(e) => setNewConfirmPassword(e.target.value)} />
+              </label>
+              <label>
+                Role
+                <select value={newRole} onChange={(e) => setNewRole(e.target.value as UserRole)}>
+                  <option value="attendee">Attendee</option>
+                  <option value="organizer">Organizer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              {createError && <p role="alert" className="error">{createError}</p>}
+              <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setCreateOpen(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? 'Creating...' : 'Create User'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {selected && (
         <div

@@ -45,7 +45,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const adminNav: NavEntry[] = [
     { to: '/admin/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
     { to: '/admin/users', label: 'User Management', icon: <Users size={17} /> },
-    { to: '/admin/events', label: 'Event Overview', icon: <ShieldCheck size={17} /> },
+    { to: '/admin/events', label: 'Event Management', icon: <ShieldCheck size={17} /> },
+    { to: '/admin/bookings', label: 'Booking Management', icon: <Ticket size={17} /> },
+    { to: '/admin/seats', label: 'Seat Management', icon: <Calendar size={17} /> },
     { to: '/admin/reviews', label: 'Review Management', icon: <MessageSquare size={17} /> },
     { to: '/admin/analytics', label: 'Analytics', icon: <BarChart3 size={17} /> },
     { to: '/admin/profile', label: 'Profile', icon: <UserIcon size={17} /> },
