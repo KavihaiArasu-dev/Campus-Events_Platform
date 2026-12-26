@@ -89,6 +89,9 @@ export async function createBooking(
       if (eventExists.status !== 'published') {
         throw new AppError(409, 'EVENT_NOT_BOOKABLE', 'Only published events can be booked.');
       }
+      if (eventExists.endsAt.getTime() <= Date.now()) {
+        throw new AppError(409, 'EVENT_ENDED', 'Cannot book an event that has already ended.');
+      }
 
       // Atomic conditional update: only increment confirmedCount if confirmedCount < capacity.
       const claimed = await EventModel.findOneAndUpdate(

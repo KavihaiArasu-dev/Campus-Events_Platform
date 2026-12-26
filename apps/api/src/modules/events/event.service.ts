@@ -45,7 +45,9 @@ export async function listEvents(query: ListEventsQuery, user?: AuthenticatedUse
     filter.averageRating = { $gte: query.minRating };
   }
   if (query.q) {
-    filter.$text = { $search: query.q };
+    const escaped = query.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = { $regex: escaped, $options: 'i' };
+    filter.$or = [{ title: regex }, { description: regex }, { category: regex }, { venue: regex }];
   }
   if (query.cursor) {
     const lastId = decodeCursor(query.cursor);

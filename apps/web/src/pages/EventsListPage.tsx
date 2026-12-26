@@ -99,18 +99,27 @@ export function EventsListPage() {
       <header className="page-header">
         <div>
           <div className="page-title-row">
-            <h1 className="page-title">Welcome back, {firstName}</h1>
-            <span className="role-pill">{user?.role ?? 'Guest'}</span>
+            <h1 className="page-title">
+              {user ? `Welcome back, ${firstName}` : 'Discover Campus Events'}
+            </h1>
+            {user && <span className="role-pill">{user.role}</span>}
           </div>
           <p className="page-subtitle">
-            Track your confirmed seats, monitor waitlist positions, and book upcoming campus events.
+            {user
+              ? 'Track your confirmed seats, monitor waitlist positions, and book upcoming campus events.'
+              : 'Browse upcoming workshops, hackathons, and student showcases. Sign in to reserve your seat.'}
           </p>
         </div>
-        {user && (
+        {user ? (
           <Link to="/bookings/me" className="btn btn-secondary">
             <Ticket size={15} />
             View My Bookings
           </Link>
+        ) : (
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <Link to="/login" className="btn btn-secondary">Sign in</Link>
+            <Link to="/register" className="btn btn-primary">Register</Link>
+          </div>
         )}
       </header>
 
@@ -120,7 +129,8 @@ export function EventsListPage() {
         </p>
       )}
 
-      {/* 4 KPI Stat Cards */}
+      {/* 4 KPI Stat Cards (authenticated users only) */}
+      {user && (
       <section className="stats-grid" aria-label="Booking summary">
         <div className="stat-card">
           <div className="stat-top">
@@ -165,6 +175,7 @@ export function EventsListPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Upcoming Reservations & Waitlist */}
       {user && activeBookings.length > 0 && (

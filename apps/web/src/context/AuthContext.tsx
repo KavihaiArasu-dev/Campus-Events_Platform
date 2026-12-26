@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { api, setAccessToken, setLogoutHandler } from '../services/api';
 import type { User } from '../types/api';
 
@@ -13,11 +14,13 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLogoutHandler(() => {
+      queryClient.clear();
       setUser(null);
     });
 
@@ -39,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(email: string, password: string): Promise<User> {
+    queryClient.clear();
     const res = await api.post<{ user: User; accessToken: string }>('/auth/login', { email, password });
     setAccessToken(res.data.accessToken);
     setUser(res.data.user);
@@ -54,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.post('/auth/logout');
     } finally {
+      queryClient.clear();
       setAccessToken(null);
       setUser(null);
     }

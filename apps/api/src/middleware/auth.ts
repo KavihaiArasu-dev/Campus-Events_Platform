@@ -65,6 +65,36 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   }
 }
 
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction): void {
+  const header = req.header('authorization');
+  if (!header || !header.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+  const token = header.slice('Bearer '.length).trim();
+  if (!token) {
+    next();
+    return;
+  }
+  try {
+    const payload = jwt.verify(token, getAccessSecret()) as {
+      sub?: string;
+      email?: string;
+      role?: UserRole;
+    };
+    if (payload.sub && payload.email && payload.role) {
+      req.user = {
+        id: payload.sub,
+        email: payload.email,
+        role: payload.role,
+      };
+    }
+  } catch {
+    // Ignore invalid/expired tokens for optional auth routes; treat as anonymous.
+  }
+  next();
+}
+
 export function requireRole(...allowedRoles: UserRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
