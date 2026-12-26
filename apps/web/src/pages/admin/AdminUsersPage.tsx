@@ -5,6 +5,7 @@ import { api, getApiErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types/api';
 import { PASSWORD_RULES, isPasswordValid } from '../../utils/password';
+import { PasswordInput } from '../../components/PasswordInput';
 
 interface AdminUserRow {
   _id: string;
@@ -220,7 +221,7 @@ export function AdminUsersPage() {
               </label>
               <label>
                 Password
-                <input type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                <PasswordInput required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
               </label>
               <ul style={{ margin: '-0.35rem 0 0', paddingLeft: '0.2rem', fontSize: '0.78rem', listStyle: 'none' }}>
                 {PASSWORD_RULES.map((rule) => {
@@ -234,7 +235,7 @@ export function AdminUsersPage() {
               </ul>
               <label>
                 Confirm Password
-                <input type="password" required minLength={8} value={newConfirmPassword} onChange={(e) => setNewConfirmPassword(e.target.value)} />
+                <PasswordInput required minLength={8} value={newConfirmPassword} onChange={(e) => setNewConfirmPassword(e.target.value)} />
               </label>
               <label>
                 Role

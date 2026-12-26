@@ -4,6 +4,7 @@ import { GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/api';
 import { PASSWORD_RULES, isPasswordValid } from '../utils/password';
+import { PasswordInput } from '../components/PasswordInput';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -61,8 +62,7 @@ export function RegisterPage() {
           </label>
           <label>
             Password
-            <input
-              type="password"
+            <PasswordInput
               required
               minLength={8}
               value={password}

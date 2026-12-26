@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { UserModel } from './user.model.js';
 import { EventModel } from '../events/event.model.js';
+import { syncCompletedEvents } from '../events/event.service.js';
 import { BookingModel } from '../bookings/booking.model.js';
 import { ReviewModel } from '../reviews/review.model.js';
 import type { AdminCreateUserInput, UpdateUserRoleInput } from './user.validation.js';
@@ -46,6 +47,7 @@ export async function listUsers(params: { search?: string; role?: string; page?:
 }
 
 export async function listAllBookingsForAdmin(params: { status?: string; search?: string; page?: number; limit?: number }) {
+  await syncCompletedEvents();
   const filter: Record<string, unknown> = {};
   if (params.status && ['confirmed', 'waitlisted', 'cancelled'].includes(params.status)) {
     filter.status = params.status;
@@ -70,6 +72,7 @@ export async function listAllBookingsForAdmin(params: { status?: string; search?
 }
 
 export async function listAllEventsForAdmin() {
+  await syncCompletedEvents();
   return EventModel.find()
     .populate('organizer', 'name email')
     .sort({ startsAt: 1 })
@@ -101,6 +104,7 @@ export async function listAllReviewsForAdmin(params: { rating?: number; page?: n
 }
 
 export async function getAdminOverview() {
+  await syncCompletedEvents();
   const [
     totalUsers,
     totalOrganizers,

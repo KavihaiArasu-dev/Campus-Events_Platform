@@ -19,11 +19,21 @@ function decodeCursor(cursor: string): string | null {
   }
 }
 
+export async function syncCompletedEvents(): Promise<number> {
+  const result = await EventModel.updateMany(
+    { status: 'published', endsAt: { $lte: new Date() } },
+    { $set: { status: 'completed' }, $inc: { version: 1 } }
+  );
+  return result.modifiedCount;
+}
+
 export async function listMyEvents(user: AuthenticatedUser) {
+  await syncCompletedEvents();
   return EventModel.find({ organizer: user.id }).sort({ createdAt: -1 }).lean();
 }
 
 export async function listEvents(query: ListEventsQuery, user?: AuthenticatedUser) {
+  await syncCompletedEvents();
   const filter: Record<string, unknown> = {};
 
   if (!user || user.role === 'attendee') {
@@ -79,11 +89,12 @@ export async function getEventById(id: string, user?: AuthenticatedUser): Promis
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new AppError(400, 'INVALID_ID', 'Invalid event id.');
   }
+  await syncCompletedEvents();
   const event = await EventModel.findById(id);
   if (!event) {
     throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found.');
   }
-  if (event.status !== 'published') {
+  if (event.status !== 'published' && event.status !== 'completed') {
     if (!user || user.role === 'attendee') {
       throw new AppError(404, 'EVENT_NOT_FOUND', 'Event not found.');
     }
@@ -119,6 +130,9 @@ export async function updateEvent(
   }
   assertCanManageEvent(user, existing);
 
+  if (existing.status === 'completed' || existing.endsAt <= new Date()) {
+    throw new AppError(409, 'EVENT_COMPLETED', 'Cannot edit a completed event.');
+  }
   if (existing.startsAt <= new Date()) {
     throw new AppError(409, 'EVENT_STARTED', 'Cannot edit an event after it has started.');
   }

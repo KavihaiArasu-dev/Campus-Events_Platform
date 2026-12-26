@@ -16,6 +16,9 @@ export function EventDetailPage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [reviewErr, setReviewErr] = useState<string | null>(null);
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [editRating, setEditRating] = useState(5);
+  const [editComment, setEditComment] = useState('');
 
   const eventQuery = useQuery({
     queryKey: ['event', id],
@@ -99,6 +102,28 @@ export function EventDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['reviews', id] });
       queryClient.invalidateQueries({ queryKey: ['event', id] });
     },
+  });
+
+  const editReviewMutation = useMutation({
+    mutationFn: async ({ reviewId, payload }: { reviewId: string; payload: { rating: number; comment: string } }) =>
+      (await api.patch<{ review: ReviewItem }>(`/reviews/${reviewId}`, payload)).data.review,
+    onSuccess: () => {
+      setReviewErr(null);
+      setEditingReviewId(null);
+      queryClient.invalidateQueries({ queryKey: ['reviews', id] });
+      queryClient.invalidateQueries({ queryKey: ['event', id] });
+    },
+    onError: (err) => setReviewErr(getApiErrorMessage(err, 'Could not update review.')),
+  });
+
+  const deleteReviewMutation = useMutation({
+    mutationFn: async (reviewId: string) => api.delete(`/reviews/${reviewId}`),
+    onSuccess: () => {
+      setReviewErr(null);
+      queryClient.invalidateQueries({ queryKey: ['reviews', id] });
+      queryClient.invalidateQueries({ queryKey: ['event', id] });
+    },
+    onError: (err) => setReviewErr(getApiErrorMessage(err, 'Could not delete review.')),
   });
 
   function handleReviewSubmit(e: FormEvent) {
@@ -198,12 +223,95 @@ export function EventDetailPage() {
           </form>
         )}
 
-        {(reviewsQuery.data ?? []).map((r) => (
-          <article key={r._id} className="card" style={{ marginBottom: '0.75rem' }}>
-            <strong>{typeof r.author === 'string' ? 'Attendee' : r.author.name}</strong> — {r.rating}/5
-            <p>{r.comment}</p>
-          </article>
-        ))}
+        {(reviewsQuery.data ?? []).map((r) => {
+          const authorId = typeof r.author === 'string' ? r.author : r.author._id;
+          const isAuthor = Boolean(user && authorId === user.id);
+          const isAdmin = user?.role === 'admin';
+          const isEditing = editingReviewId === r._id;
+
+          return (
+            <article key={r._id} className="card" style={{ marginBottom: '0.75rem' }}>
+              {isEditing ? (
+                <form
+                  className="stack"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    editReviewMutation.mutate({
+                      reviewId: r._id,
+                      payload: { rating: editRating, comment: editComment },
+                    });
+                  }}
+                >
+                  <label>
+                    Rating
+                    <select value={editRating} onChange={(e) => setEditRating(Number(e.target.value))}>
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <option key={n} value={n}>{n} star{n === 1 ? '' : 's'}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Comment
+                    <textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={editComment}
+                      onChange={(e) => setEditComment(e.target.value)}
+                    />
+                  </label>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button type="submit" className="btn btn-primary" disabled={editReviewMutation.isPending}>
+                      {editReviewMutation.isPending ? 'Saving...' : 'Save Changes'}
+                    </button>
+                    <button type="button" className="btn btn-secondary" onClick={() => setEditingReviewId(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <div>
+                      <strong>{typeof r.author === 'string' ? 'Attendee' : r.author.name}</strong> — {r.rating}/5
+                    </div>
+                    {(isAuthor || isAdmin) && (
+                      <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        {isAuthor && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            style={{ padding: '0.3rem 0.65rem', fontSize: '0.78rem' }}
+                            onClick={() => {
+                              setEditingReviewId(r._id);
+                              setEditRating(r.rating);
+                              setEditComment(r.comment);
+                            }}
+                          >
+                            Edit Review
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-danger-outline"
+                          style={{ padding: '0.3rem 0.65rem', fontSize: '0.78rem' }}
+                          disabled={deleteReviewMutation.isPending}
+                          onClick={() => {
+                            if (window.confirm('Delete this review? This action cannot be undone.')) {
+                              deleteReviewMutation.mutate(r._id);
+                            }
+                          }}
+                        >
+                          Delete Review
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <p style={{ marginBottom: 0 }}>{r.comment}</p>
+                </>
+              )}
+            </article>
+          );
+        })}
         {!reviewsQuery.isLoading && (reviewsQuery.data?.length ?? 0) === 0 && <p>No reviews yet.</p>}
       </section>
     </main>

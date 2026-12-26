@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/api';
+import { PasswordInput } from '../components/PasswordInput';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -57,8 +58,7 @@ export function LoginPage() {
           </label>
           <label>
             Password
-            <input
-              type="password"
+            <PasswordInput
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
