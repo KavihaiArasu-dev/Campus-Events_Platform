@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../services/api';
 import type { BookingItem } from '../types/api';
+import { CANCELLATION_POLICY_MESSAGE, canCancelBooking } from '../utils/cancellation';
 import { useState } from 'react';
 
 export function MyBookingsPage() {
@@ -43,13 +44,18 @@ export function MyBookingsPage() {
               </p>
               {ev && <p className="muted">{ev.venue} · {new Date(ev.startsAt).toLocaleString()}</p>}
               {b.status !== 'cancelled' && (
-                <button
-                  type="button"
-                  onClick={() => cancelMutation.mutate(b._id)}
-                  disabled={cancelMutation.isPending}
-                >
-                  Cancel
-                </button>
+                canCancelBooking(ev?.startsAt, ev?.status) ? (
+                  <button
+                    type="button"
+                    className="btn btn-danger-outline"
+                    onClick={() => cancelMutation.mutate(b._id)}
+                    disabled={cancelMutation.isPending}
+                  >
+                    {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
+                  </button>
+                ) : (
+                  <p className="muted" style={{ margin: '0.35rem 0 0' }}>{CANCELLATION_POLICY_MESSAGE}</p>
+                )
               )}
             </article>
           );

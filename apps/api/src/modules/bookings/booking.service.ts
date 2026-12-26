@@ -8,6 +8,7 @@ import type { AuthenticatedUser } from '../../middleware/auth.js';
 import { AppError } from '../../utils/errors.js';
 
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const CANCEL_CUTOFF_MS = 24 * 60 * 60 * 1000; // 24 hours before startsAt
 
 function hashRequestBody(body: unknown): string {
   return crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex');
@@ -234,11 +235,13 @@ export async function cancelBooking(bookingId: string, user: AuthenticatedUser) 
       if (event.status === 'cancelled' || event.status === 'completed') {
         throw new AppError(409, 'EVENT_NOT_ACTIVE', `Cannot cancel a booking for a ${event.status} event.`);
       }
-      if (event.startsAt.getTime() <= Date.now()) {
+      const now = new Date();
+      const cancellationDeadline = new Date(event.startsAt.getTime() - CANCEL_CUTOFF_MS);
+      if (now > cancellationDeadline) {
         throw new AppError(
           409,
-          'EVENT_ALREADY_STARTED',
-          'Bookings cannot be cancelled after the event has started.'
+          'CANCELLATION_WINDOW_CLOSED',
+          'Bookings can only be cancelled at least 24 hours before the event starts.'
         );
       }
 

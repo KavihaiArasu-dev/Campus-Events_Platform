@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, getApiErrorMessage } from '../services/api';
 import type { BookingItem, EventItem, ReviewItem } from '../types/api';
+import { CANCELLATION_POLICY_MESSAGE, canCancelBooking } from '../utils/cancellation';
 
 export function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -140,13 +141,18 @@ export function EventDetailPage() {
                   : 'Confirmed'}
               </strong>
             </p>
-            <button
-              type="button"
-              onClick={() => cancelMutation.mutate(activeBooking._id)}
-              disabled={cancelMutation.isPending}
-            >
-              {cancelMutation.isPending ? 'Cancelling...' : 'Cancel booking'}
-            </button>
+            {canCancelBooking(ev.startsAt, ev.status) ? (
+              <button
+                type="button"
+                className="btn btn-danger-outline"
+                onClick={() => cancelMutation.mutate(activeBooking._id)}
+                disabled={cancelMutation.isPending}
+              >
+                {cancelMutation.isPending ? 'Cancelling...' : 'Cancel booking'}
+              </button>
+            ) : (
+              <p className="muted" style={{ margin: '0.35rem 0 0' }}>{CANCELLATION_POLICY_MESSAGE}</p>
+            )}
           </div>
         )}
         {user && !activeBooking && ev.status === 'published' && (

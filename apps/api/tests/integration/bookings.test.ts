@@ -179,9 +179,9 @@ describe('Bookings & Waitlist integration tests (Phase 5)', () => {
     expect(differentBody.body.error.code).toBe('IDEMPOTENCY_KEY_REUSED');
   });
 
-  it('allows cancellation less than 24h before start and rejects after event starts', async () => {
-    const soonEvent = await createPublishedEvent(5, 2 * 3_600_000); // 2 hours away
-    const user = await UserModel.create({ name: 'Soon', email: 'soon@campus.edu', passwordHash: 'h' });
+  it('rejects cancellation within 24 hours of event start with 409 CANCELLATION_WINDOW_CLOSED', async () => {
+    const soonEvent = await createPublishedEvent(5, 23 * 3_600_000); // 23 hours away
+    const user = await UserModel.create({ name: 'Late', email: 'late@campus.edu', passwordHash: 'h' });
     const token = signToken(String(user._id), user.email);
 
     const booked = await request(app)
@@ -193,22 +193,10 @@ describe('Bookings & Waitlist integration tests (Phase 5)', () => {
     const cancelSoon = await request(app)
       .delete(`/api/v1/bookings/${booked.body.booking._id}`)
       .set('Authorization', `Bearer ${token}`);
-    expect(cancelSoon.status).toBe(200);
+    expect(cancelSoon.status).toBe(409);
+    expect(cancelSoon.body.error.code).toBe('CANCELLATION_WINDOW_CLOSED');
 
-    const releasedEvent = await EventModel.findById(soonEvent._id);
-    expect(releasedEvent?.confirmedCount).toBe(0);
-
-    // Event that already started must reject cancellation with 409.
-    const startedEvent = await createPublishedEvent(5, -3_600_000);
-    const lateBooking = await BookingModel.create({
-      event: startedEvent._id,
-      attendee: user._id,
-      status: 'confirmed',
-    });
-    const cancelAfterStart = await request(app)
-      .delete(`/api/v1/bookings/${lateBooking._id}`)
-      .set('Authorization', `Bearer ${token}`);
-    expect(cancelAfterStart.status).toBe(409);
-    expect(cancelAfterStart.body.error.code).toBe('EVENT_ALREADY_STARTED');
+    const dbEvent = await EventModel.findById(soonEvent._id);
+    expect(dbEvent?.confirmedCount).toBe(1);
   });
 });

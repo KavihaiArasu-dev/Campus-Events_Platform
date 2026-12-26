@@ -12,6 +12,7 @@ import {
 import { api, getApiErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import type { BookingItem, EventItem } from '../types/api';
+import { CANCELLATION_POLICY_MESSAGE, canCancelBooking } from '../utils/cancellation';
 
 interface EventsResponse {
   items: EventItem[];
@@ -202,14 +203,18 @@ export function EventsListPage() {
                     <span className="muted">
                       {b.status === 'waitlisted' ? 'Auto-confirms if a seat opens' : 'Seat reserved'}
                     </span>
-                    <button
-                      type="button"
-                      className="btn btn-danger-outline"
-                      onClick={() => cancelMutation.mutate(b._id)}
-                      disabled={cancelMutation.isPending}
-                    >
-                      {b.status === 'waitlisted' ? 'Leave Waitlist' : 'Cancel Booking'}
-                    </button>
+                    {canCancelBooking(ev?.startsAt, ev?.status) ? (
+                      <button
+                        type="button"
+                        className="btn btn-danger-outline"
+                        onClick={() => cancelMutation.mutate(b._id)}
+                        disabled={cancelMutation.isPending}
+                      >
+                        {b.status === 'waitlisted' ? 'Leave Waitlist' : 'Cancel Booking'}
+                      </button>
+                    ) : (
+                      <span className="muted" title={CANCELLATION_POLICY_MESSAGE}>Closed (&lt;24h)</span>
+                    )}
                   </div>
                 </article>
               );
