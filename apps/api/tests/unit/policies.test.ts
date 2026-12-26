@@ -71,4 +71,13 @@ describe('Policies & Validation unit tests (Phase 8)', () => {
     expect(createReviewSchema.safeParse({ rating: 6, comment: 'too high' }).success).toBe(false);
     expect(createReviewSchema.safeParse({ rating: 3.5, comment: 'float' }).success).toBe(false);
   });
+
+  it('enforces strong password rules on registerSchema', () => {
+    const base = { name: 'Alice', email: 'alice@campus.edu' };
+    expect(registerSchema.safeParse({ ...base, password: 'password1!' }).success).toBe(false); // no uppercase
+    expect(registerSchema.safeParse({ ...base, password: 'Password!' }).success).toBe(false);  // no digit
+    expect(registerSchema.safeParse({ ...base, password: 'Password1' }).success).toBe(false);  // no special char
+    expect(registerSchema.safeParse({ ...base, password: 'Pa1!' }).success).toBe(false);       // too short
+    expect(registerSchema.safeParse({ ...base, password: 'Password1!' }).success).toBe(true);  // valid
+  });
 });

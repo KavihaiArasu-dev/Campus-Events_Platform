@@ -4,6 +4,7 @@ import { Plus, Search, Shield } from 'lucide-react';
 import { api, getApiErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types/api';
+import { PASSWORD_RULES, isPasswordValid } from '../../utils/password';
 
 interface AdminUserRow {
   _id: string;
@@ -65,6 +66,10 @@ export function AdminUsersPage() {
   function handleCreateSubmit(e: FormEvent) {
     e.preventDefault();
     setCreateError(null);
+    if (!isPasswordValid(newPassword)) {
+      setCreateError('Please meet all password requirements.');
+      return;
+    }
     if (newPassword !== newConfirmPassword) {
       setCreateError('Passwords do not match.');
       return;
@@ -214,9 +219,19 @@ export function AdminUsersPage() {
                 <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
               </label>
               <label>
-                Password (min 8 chars)
+                Password
                 <input type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
               </label>
+              <ul style={{ margin: '-0.35rem 0 0', paddingLeft: '0.2rem', fontSize: '0.78rem', listStyle: 'none' }}>
+                {PASSWORD_RULES.map((rule) => {
+                  const ok = rule.test(newPassword);
+                  return (
+                    <li key={rule.label} style={{ color: ok ? 'var(--green)' : 'var(--text-muted)' }}>
+                      {ok ? '✓' : '○'} {rule.label}
+                    </li>
+                  );
+                })}
+              </ul>
               <label>
                 Confirm Password
                 <input type="password" required minLength={8} value={newConfirmPassword} onChange={(e) => setNewConfirmPassword(e.target.value)} />

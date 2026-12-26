@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage } from '../services/api';
+import { PASSWORD_RULES, isPasswordValid } from '../utils/password';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -16,6 +17,10 @@ export function RegisterPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!isPasswordValid(password)) {
+      setError('Please meet all password requirements below.');
+      return;
+    }
     setSubmitting(true);
     try {
       await register(name, email, password);
@@ -55,7 +60,7 @@ export function RegisterPage() {
             />
           </label>
           <label>
-            Password (min 8 chars)
+            Password
             <input
               type="password"
               required
@@ -65,8 +70,18 @@ export function RegisterPage() {
               autoComplete="new-password"
             />
           </label>
+          <ul style={{ margin: '-0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.78rem', listStyle: 'none' }}>
+            {PASSWORD_RULES.map((rule) => {
+              const ok = rule.test(password);
+              return (
+                <li key={rule.label} style={{ color: ok ? 'var(--green)' : 'var(--text-muted)' }}>
+                  {ok ? '✓' : '○'} {rule.label}
+                </li>
+              );
+            })}
+          </ul>
           {error && <p role="alert" className="error">{error}</p>}
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
+          <button type="submit" className="btn btn-primary" disabled={submitting || !isPasswordValid(password)}>
             {submitting ? 'Creating account...' : 'Create account'}
           </button>
         </form>

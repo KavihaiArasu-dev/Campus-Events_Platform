@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { passwordSchema } from '../auth/auth.validation.js';
 
 export const updateUserRoleSchema = z.object({
   role: z.enum(['admin', 'organizer', 'attendee']),
@@ -7,7 +8,7 @@ export const updateUserRoleSchema = z.object({
 export const adminCreateUserSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
   email: z.string().trim().email('Valid email is required').max(254),
-  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+  password: passwordSchema,
   role: z.enum(['admin', 'organizer', 'attendee']),
 });
 

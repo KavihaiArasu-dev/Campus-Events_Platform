@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Eye, Search } from 'lucide-react';
+import { CalendarPlus, Eye, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../../services/api';
 import type { EventItem } from '../../types/api';
@@ -26,6 +26,9 @@ export function AdminEventsPage() {
           <h1 className="page-title">Event Overview</h1>
           <p className="page-subtitle">Platform-wide monitoring of events, capacity, and ratings.</p>
         </div>
+        <Link to="/organizer/events/create" className="btn btn-primary">
+          <CalendarPlus size={15} /> Create Event
+        </Link>
       </header>
 
       <div className="section-header">
